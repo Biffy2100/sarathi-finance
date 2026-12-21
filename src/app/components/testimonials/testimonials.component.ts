@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslatePipe } from '../../translate.pipe';
 
 @Component({
@@ -8,7 +8,7 @@ import { TranslatePipe } from '../../translate.pipe';
   templateUrl: './testimonials.component.html',
   styleUrl: './testimonials.component.scss'
 })
-export class TestimonialsComponent {
+export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly testimonials = [
     {
       quote: 'I have had a very positive experience working with Sujit as my Financial Advisor. His professional approach, sound financial knowledge and ability to understand individual financial needs make him a dependable advisor. He is approachable, patient and takes the time to explain various investment options, ensuring that decisions are well-informed.',
@@ -41,4 +41,164 @@ export class TestimonialsComponent {
       image: 'assets/testimonials/nitin-ambure.jpg'
     }
   ];
+
+  activeIndex = 0;
+  trackPosition = 1;
+  transitionEnabled = false;
+  hovered = false;
+  keyboardFocused = false;
+
+  private autoplayTimer?: ReturnType<typeof setInterval>;
+  private reducedMotion = false;
+  private reducedMotionQuery?: MediaQueryList;
+  private touchStartX?: number;
+
+  get carouselItems(): (typeof this.testimonials[number])[] {
+    if (!this.testimonials.length) {
+      return [];
+    }
+    return [this.testimonials[this.testimonials.length - 1], ...this.testimonials, this.testimonials[0]];
+  }
+
+  get trackTransform(): string {
+    return `translate3d(-${this.trackPosition * 100}%, 0, 0)`;
+  }
+
+  ngOnInit(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.reducedMotionQuery.matches;
+    this.reducedMotionQuery.addEventListener('change', this.onReducedMotionChange);
+    this.trackPosition = this.testimonials.length ? 1 : 0;
+  }
+
+  ngAfterViewInit(): void {
+    requestAnimationFrame(() => {
+      this.transitionEnabled = !this.reducedMotion;
+      this.startAutoplay();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stopAutoplay();
+    this.reducedMotionQuery?.removeEventListener('change', this.onReducedMotionChange);
+  }
+
+  setHovered(hovered: boolean): void {
+    this.hovered = hovered;
+  }
+
+  setKeyboardFocused(focused: boolean): void {
+    this.keyboardFocused = focused;
+  }
+
+  previous(): void {
+    if (!this.testimonials.length) {
+      return;
+    }
+    this.transitionEnabled = !this.reducedMotion;
+    this.trackPosition -= 1;
+    this.activeIndex = (this.activeIndex - 1 + this.testimonials.length) % this.testimonials.length;
+    this.restartAutoplay();
+  }
+
+  next(): void {
+    if (!this.testimonials.length) {
+      return;
+    }
+    this.transitionEnabled = !this.reducedMotion;
+    this.trackPosition += 1;
+    this.activeIndex = (this.activeIndex + 1) % this.testimonials.length;
+    this.restartAutoplay();
+  }
+
+  goTo(index: number): void {
+    if (!this.testimonials.length || index < 0 || index >= this.testimonials.length) {
+      return;
+    }
+    this.transitionEnabled = !this.reducedMotion;
+    this.trackPosition = index + 1;
+    this.activeIndex = index;
+    this.restartAutoplay();
+  }
+
+  onTransitionEnd(): void {
+    if (!this.testimonials.length) {
+      return;
+    }
+
+    if (this.trackPosition === this.testimonials.length + 1) {
+      this.transitionEnabled = false;
+      this.trackPosition = 1;
+      requestAnimationFrame(() => {
+        this.transitionEnabled = !this.reducedMotion;
+      });
+    } else if (this.trackPosition === 0) {
+      this.transitionEnabled = false;
+      this.trackPosition = this.testimonials.length;
+      requestAnimationFrame(() => {
+        this.transitionEnabled = !this.reducedMotion;
+      });
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    this.touchStartX = event.touches[0]?.clientX;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (this.touchStartX === undefined) {
+      return;
+    }
+
+    const endX = event.changedTouches[0]?.clientX;
+    if (endX === undefined) {
+      this.touchStartX = undefined;
+      return;
+    }
+
+    const distance = endX - this.touchStartX;
+    this.touchStartX = undefined;
+    if (Math.abs(distance) < 45) {
+      return;
+    }
+
+    if (distance < 0) {
+      this.next();
+    } else {
+      this.previous();
+    }
+  }
+
+  private readonly onReducedMotionChange = (event: MediaQueryListEvent): void => {
+    this.reducedMotion = event.matches;
+    this.transitionEnabled = !event.matches;
+    this.restartAutoplay();
+  };
+
+  private startAutoplay(): void {
+    this.stopAutoplay();
+    if (this.reducedMotion || this.testimonials.length < 2) {
+      return;
+    }
+    this.autoplayTimer = setInterval(() => {
+      if (!this.hovered && !this.keyboardFocused) {
+        this.next();
+      }
+    }, 7000);
+  }
+
+  private restartAutoplay(): void {
+    this.startAutoplay();
+  }
+
+  private stopAutoplay(): void {
+    if (this.autoplayTimer !== undefined) {
+      clearInterval(this.autoplayTimer);
+      this.autoplayTimer = undefined;
+    }
+  }
 }

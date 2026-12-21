@@ -3,22 +3,54 @@
     <span class="eyebrow">{{ 'Client Testimonials' | t }}</span>
     <div class="section-top">
       <h2 class="section-heading">{{ 'Built on trust. Backed by experience.' | t }}</h2>
-      <p class="section-copy">{{ "Discover how our clients describe their journey, their experience, and the value they've found in working with us." | t }}</p>
+      <div class="section-intro">
+        <p class="section-copy">{{ "Discover how clients describe their journey, their experience, and the value they've found working with us." | t }}</p>
+        <p class="testimonial-disclaimer">Disclaimer: Sarathi acts as a mutual fund distributor, not as a SEBI-registered Investment Adviser. Testimonials reflect clients' personal experiences with our distribution and support services.</p>
+      </div>
     </div>
-    <div class="testimonial-grid">
-      @for (testimonial of testimonials; track testimonial.name) {
-        <article>
-          <div class="quote-mark" aria-hidden="true">“</div>
-          <p>{{ testimonial.quote | t }}</p>
-          <div class="testimonial-meta">
-            <img [src]="testimonial.image" [alt]="testimonial.name" />
-            <div>
-              <strong>{{ testimonial.name }}</strong>
-              <span>{{ testimonial.detail | t }}</span>
-            </div>
-          </div>
-        </article>
-      }
+    <div
+      class="testimonial-carousel"
+      (mouseenter)="setHovered(true)"
+      (mouseleave)="setHovered(false)"
+      (focusin)="setKeyboardFocused(true)"
+      (focusout)="setKeyboardFocused(false)">
+      <button class="carousel-arrow carousel-arrow-previous" type="button" (click)="previous()" aria-label="Previous testimonial">←</button>
+      <div
+        class="testimonial-viewport"
+        (touchstart)="onTouchStart($event)"
+        (touchend)="onTouchEnd($event)">
+        <div
+          class="testimonial-track"
+          [class.no-transition]="!transitionEnabled"
+          [style.transform]="trackTransform"
+          (transitionend)="onTransitionEnd()">
+          @for (testimonial of carouselItems; track $index) {
+            <article class="testimonial-card" [attr.aria-hidden]="$index === 0 || $index === carouselItems.length - 1 ? 'true' : null">
+              <div class="testimonial-meta">
+                <img [src]="testimonial.image" [alt]="testimonial.name" />
+                <div>
+                  <strong>{{ testimonial.name }}</strong>
+                  <span>{{ testimonial.detail | t }}</span>
+                </div>
+              </div>
+              <div class="quote-mark" aria-hidden="true">“</div>
+              <p>{{ testimonial.quote | t }}</p>
+            </article>
+          }
+        </div>
+      </div>
+      <button class="carousel-arrow carousel-arrow-next" type="button" (click)="next()" aria-label="Next testimonial">→</button>
+      <div class="carousel-dots" aria-label="Choose testimonial">
+        @for (testimonial of testimonials; track $index) {
+          <button
+            type="button"
+            class="carousel-dot"
+            [class.active]="activeIndex === $index"
+            [attr.aria-current]="activeIndex === $index ? 'true' : null"
+            [attr.aria-label]="'Show testimonial from ' + testimonial.name"
+            (click)="goTo($index)"></button>
+        }
+      </div>
     </div>
   </div>
 </section>
