@@ -2,19 +2,19 @@
   <div class="container">
     <span class="eyebrow">{{ 'Client testimonials' | t }}</span>
     <div class="section-top">
-      <h2 class="section-heading">What clients value most.</h2>
-      <p class="section-copy">Clear guidance, long-term thinking, and a plan that feels relevant to real life.</p>
+      <h2 class="section-heading">{{ 'What clients value most.' | t }}</h2>
+      <p class="section-copy">{{ 'Clear guidance, long-term thinking, and a plan that feels relevant to real life.' | t }}</p>
     </div>
     <div class="testimonial-grid">
       @for (testimonial of testimonials; track testimonial.name) {
         <article>
           <div class="quote-mark" aria-hidden="true">“</div>
-          <p>{{ testimonial.quote }}</p>
+          <p>{{ testimonial.quote | t }}</p>
           <div class="testimonial-meta">
             <img [src]="testimonial.image" [alt]="testimonial.name" />
             <div>
               <strong>{{ testimonial.name }}</strong>
-              <span>{{ testimonial.detail }}</span>
+              <span>{{ testimonial.detail | t }}</span>
             </div>
           </div>
         </article>
