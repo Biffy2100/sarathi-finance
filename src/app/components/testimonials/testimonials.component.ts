@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TranslatePipe } from '../../translate.pipe';
 
 @Component({
@@ -9,6 +9,9 @@ import { TranslatePipe } from '../../translate.pipe';
   styleUrl: './testimonials.component.scss'
 })
 export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('carouselTrack') carouselTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('carouselViewport') carouselViewport?: ElementRef<HTMLDivElement>;
+
   readonly testimonials = [
     {
       quote: 'I have had a very positive experience working with Sujit as my Financial Advisor. His professional approach, sound financial knowledge and ability to understand individual financial needs make him a dependable advisor. He is approachable, patient and takes the time to explain various investment options, ensuring that decisions are well-informed.',
@@ -47,11 +50,14 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
   transitionEnabled = false;
   hovered = false;
   keyboardFocused = false;
+  trackOffset = 0;
 
   private autoplayTimer?: ReturnType<typeof setInterval>;
   private reducedMotion = false;
   private reducedMotionQuery?: MediaQueryList;
   private touchStartX?: number;
+  private resizeObserver?: ResizeObserver;
+  private loopResetTimer?: ReturnType<typeof setTimeout>;
 
   get carouselItems(): (typeof this.testimonials[number])[] {
     if (!this.testimonials.length) {
@@ -61,7 +67,7 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get trackTransform(): string {
-    return `translate3d(-${this.trackPosition * 100}%, 0, 0)`;
+    return `translate3d(${this.trackOffset}px, 0, 0)`;
   }
 
   ngOnInit(): void {
@@ -77,13 +83,23 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     requestAnimationFrame(() => {
+      this.measureTrackPosition();
       this.transitionEnabled = !this.reducedMotion;
       this.startAutoplay();
     });
+
+    if (typeof ResizeObserver !== 'undefined' && this.carouselViewport?.nativeElement) {
+      this.resizeObserver = new ResizeObserver(() => this.measureTrackPosition());
+      this.resizeObserver.observe(this.carouselViewport.nativeElement);
+    }
   }
 
   ngOnDestroy(): void {
     this.stopAutoplay();
+    if (this.loopResetTimer !== undefined) {
+      clearTimeout(this.loopResetTimer);
+    }
+    this.resizeObserver?.disconnect();
     this.reducedMotionQuery?.removeEventListener('change', this.onReducedMotionChange);
   }
 
@@ -102,6 +118,8 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.transitionEnabled = !this.reducedMotion;
     this.trackPosition -= 1;
     this.activeIndex = (this.activeIndex - 1 + this.testimonials.length) % this.testimonials.length;
+    requestAnimationFrame(() => this.measureTrackPosition());
+    this.scheduleLoopReset();
     this.restartAutoplay();
   }
 
@@ -112,6 +130,8 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.transitionEnabled = !this.reducedMotion;
     this.trackPosition += 1;
     this.activeIndex = (this.activeIndex + 1) % this.testimonials.length;
+    requestAnimationFrame(() => this.measureTrackPosition());
+    this.scheduleLoopReset();
     this.restartAutoplay();
   }
 
@@ -122,10 +142,29 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.transitionEnabled = !this.reducedMotion;
     this.trackPosition = index + 1;
     this.activeIndex = index;
+    requestAnimationFrame(() => this.measureTrackPosition());
     this.restartAutoplay();
   }
 
-  onTransitionEnd(): void {
+  onTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'transform' || event.target !== event.currentTarget || !this.testimonials.length) {
+      return;
+    }
+
+    this.resetLoopPosition();
+  }
+
+  private scheduleLoopReset(): void {
+    if (this.loopResetTimer !== undefined) {
+      clearTimeout(this.loopResetTimer);
+    }
+
+    this.loopResetTimer = setTimeout(() => {
+      this.resetLoopPosition();
+    }, this.reducedMotion ? 50 : 780);
+  }
+
+  private resetLoopPosition(): void {
     if (!this.testimonials.length) {
       return;
     }
@@ -133,16 +172,50 @@ export class TestimonialsComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.trackPosition === this.testimonials.length + 1) {
       this.transitionEnabled = false;
       this.trackPosition = 1;
+      this.measureTrackPosition();
       requestAnimationFrame(() => {
+        this.measureTrackPosition();
         this.transitionEnabled = !this.reducedMotion;
       });
     } else if (this.trackPosition === 0) {
       this.transitionEnabled = false;
       this.trackPosition = this.testimonials.length;
+      this.measureTrackPosition();
       requestAnimationFrame(() => {
+        this.measureTrackPosition();
         this.transitionEnabled = !this.reducedMotion;
       });
     }
+  }
+
+  isActive(index: number): boolean {
+    return index === this.trackPosition;
+  }
+
+  isPrevious(index: number): boolean {
+    return index === this.trackPosition - 1;
+  }
+
+  isNext(index: number): boolean {
+    return index === this.trackPosition + 1;
+  }
+
+  private measureTrackPosition(): void {
+    const track = this.carouselTrack?.nativeElement;
+    const viewport = this.carouselViewport?.nativeElement;
+    if (!track || !viewport) {
+      return;
+    }
+
+    const cards = track.querySelectorAll<HTMLElement>('.testimonial-card');
+    const card = cards[this.trackPosition];
+    if (!card) {
+      return;
+    }
+
+    const sideInsetRatio = viewport.clientWidth <= 640 ? 0.08 : 0.14;
+    const desiredLeft = viewport.clientWidth * sideInsetRatio;
+    this.trackOffset = -(card.offsetLeft - desiredLeft);
   }
 
   onTouchStart(event: TouchEvent): void {

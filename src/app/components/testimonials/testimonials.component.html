@@ -16,16 +16,25 @@
       (focusout)="setKeyboardFocused(false)">
       <button class="carousel-arrow carousel-arrow-previous" type="button" (click)="previous()" aria-label="Previous testimonial">←</button>
       <div
+        #carouselViewport
         class="testimonial-viewport"
         (touchstart)="onTouchStart($event)"
         (touchend)="onTouchEnd($event)">
         <div
+          #carouselTrack
           class="testimonial-track"
           [class.no-transition]="!transitionEnabled"
           [style.transform]="trackTransform"
-          (transitionend)="onTransitionEnd()">
+          (transitionend)="onTransitionEnd($event)">
           @for (testimonial of carouselItems; track $index) {
-            <article class="testimonial-card" [attr.aria-hidden]="$index === 0 || $index === carouselItems.length - 1 ? 'true' : null">
+            <article
+              class="testimonial-card"
+              [class.loop-clone-last]="$index === 0"
+              [class.loop-clone-first]="$index === carouselItems.length - 1"
+              [class.is-active]="isActive($index)"
+              [class.is-previous]="isPrevious($index)"
+              [class.is-next]="isNext($index)"
+              [attr.aria-hidden]="$index === 0 || $index === carouselItems.length - 1 ? 'true' : null">
               <div class="testimonial-meta">
                 <img [src]="testimonial.image" [alt]="testimonial.name" />
                 <div>
