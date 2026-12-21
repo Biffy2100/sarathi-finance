@@ -29,7 +29,11 @@
     </div>
     <div class="hero-art" [class.is-sliding]="isSliding">
       @if (activeSlide.image) {
-        <img [src]="activeSlide.image" [alt]="activeSlide.imageAlt ?? ''" />
+        <img
+          [src]="activeSlide.image"
+          [alt]="activeSlide.imageAlt ?? ''"
+          [class.financial-freedom-image]="activeSlide.image === 'assets/hero-financial-freedom.png'"
+        />
       }
     </div>
   </div>
