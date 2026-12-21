@@ -27,6 +27,18 @@ export class TestimonialsComponent {
       name: 'Trupti Bhujbal',
       detail: 'Client testimonial',
       image: 'assets/testimonials/trupti-bhujbal.png'
+    },
+    {
+      quote: 'It has been a great experience working with Sujit. I truly appreciate his professionalism, dedication, and prompt support. He understands requirements well, provides valuable guidance, and consistently ensures a smooth and positive experience. I’m happy to recommend his services!',
+      name: 'Deepak Prabhu',
+      detail: 'Client testimonial',
+      image: 'assets/testimonials/deepak-prabhu.png'
+    },
+    {
+      quote: 'Sujit comes from a technocrat, i.e., engineering, background and brings meticulousness and a systematic way of working to his client advisory. He discusses with the client to understand the client’s investment objective, client’s income profile and client’s risk profile and then, after a thorough analysis, suggests multiple options/schemes to the client. Rather than pushing through a select few schemes, he gives a wide variety of choices of schemes as per the client’s investment objective.',
+      name: 'Nitin Ambure',
+      detail: 'Ex Vice President - NSDL / CDSL',
+      image: 'assets/testimonials/nitin-ambure.jpg'
     }
   ];
 }

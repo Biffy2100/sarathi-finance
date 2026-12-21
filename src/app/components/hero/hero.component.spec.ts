@@ -25,7 +25,7 @@ describe('HeroComponent', () => {
     expect(component.activeSlide.titleLead).toBe('Goal-based');
     expect(component.isSliding).toBeTrue();
     expect(fixture.nativeElement.querySelector('.hero-art img')?.getAttribute('src'))
-      .toBe('assets/hero-goal-based-planning-slide.jpg');
+      .toBe('assets/hero-goal-based-planning-slide.png');
     expect(fixture.nativeElement.querySelector('.hero-art')?.classList.contains('is-sliding')).toBeTrue();
     expect(fixture.nativeElement.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim())
       .toBe('Goal-based Planning');
@@ -59,8 +59,8 @@ describe('HeroComponent', () => {
     expect(component.slides.slice(1).every(({ descriptionBrand }) => descriptionBrand)).toBeTrue();
     expect(component.slides.map(({ image }) => image)).toEqual([
       'assets/hero-financial-freedom-gemini.png',
-      'assets/hero-goal-based-planning-slide.jpg',
-      'assets/hero-smart-selection-mutual-fund.jpg',
+      'assets/hero-goal-based-planning-slide.png',
+      'assets/hero-smart-selection-mutual-fund.png',
       'assets/hero-wealth-protection.png',
     ]);
 
