@@ -11,8 +11,11 @@
           <div class="quote-mark" aria-hidden="true">“</div>
           <p>{{ testimonial.quote }}</p>
           <div class="testimonial-meta">
-            <strong>{{ testimonial.name }}</strong>
-            <span>{{ testimonial.detail }}</span>
+            <img [src]="testimonial.image" [alt]="testimonial.name" />
+            <div>
+              <strong>{{ testimonial.name }}</strong>
+              <span>{{ testimonial.detail }}</span>
+            </div>
           </div>
         </article>
       }
