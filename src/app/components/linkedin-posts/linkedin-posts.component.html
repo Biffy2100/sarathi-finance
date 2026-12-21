@@ -2,21 +2,21 @@
   <div class="container">
     <span class="eyebrow">{{ 'Blogs' | t }}</span>
     <div class="section-top">
-      <h2 class="section-heading">Ideas and insights for your financial journey.</h2>
-      <p class="section-copy">Explore Sujit’s writing on investing, insurance, and building financial independence.</p>
+      <h2 class="section-heading">{{ 'Ideas and insights for your financial journey.' | t }}</h2>
+      <p class="section-copy">{{ 'Explore Sujit’s writing on investing, insurance, and building financial independence.' | t }}</p>
     </div>
     <div class="post-grid">
       @for (post of posts; track post.title) {
         <article>
           @if (post.image) {
             <div class="post-image">
-              <img [src]="post.image" [alt]="'Image preview for ' + post.title" loading="lazy" decoding="async" />
+              <img [src]="post.image" [alt]="('Image preview for' | t) + ' ' + (post.title | t)" loading="lazy" decoding="async" />
             </div>
           }
           <span class="post-source">{{ 'Blog' | t }}</span>
           <h3>{{ post.title | t }}</h3>
           <a [href]="post.url" target="_blank" rel="noopener noreferrer"
-             [attr.aria-label]="'Read ' + post.title + ' (opens in a new tab)'">
+             [attr.aria-label]="('Read' | t) + ' ' + (post.title | t) + ' (' + ('opens in a new tab' | t) + ')'">
             {{ 'Read article' | t }} <span aria-hidden="true">↗</span>
           </a>
         </article>
