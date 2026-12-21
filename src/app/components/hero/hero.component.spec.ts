@@ -15,7 +15,7 @@ describe('HeroComponent', () => {
 
     expect(component.activeSlide.titleLead).toBe('Guide for Financial Freedom');
     expect(fixture.nativeElement.querySelector('.hero-art img')?.getAttribute('src'))
-      .toBe('assets/hero-financial-freedom.png');
+      .toBe('assets/hero-financial-freedom-gemini.png');
     expect(fixture.nativeElement.querySelector('h1')?.textContent?.trim())
       .toBe('Guide for Financial Freedom');
 
@@ -58,7 +58,7 @@ describe('HeroComponent', () => {
       .toBe('helps to identify risks and assists in protecting your savings from sudden financial shocks');
     expect(component.slides.slice(1).every(({ descriptionBrand }) => descriptionBrand)).toBeTrue();
     expect(component.slides.map(({ image }) => image)).toEqual([
-      'assets/hero-financial-freedom.png',
+      'assets/hero-financial-freedom-gemini.png',
       'assets/hero-goal-based-planning-slide.jpg',
       'assets/hero-smart-selection-mutual-fund.jpg',
       'assets/hero-wealth-protection.png',

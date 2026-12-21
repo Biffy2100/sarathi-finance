@@ -29,7 +29,7 @@ export class HeroComponent implements OnInit, OnDestroy {
     {
       titleLead: 'Guide for Financial Freedom',
       description: 'helps individuals improve financial literacy, make sound decisions, and build a secure financial future through expert guidance and personalised financial planning.',
-      image: 'assets/hero-financial-freedom.png',
+      image: 'assets/hero-financial-freedom-gemini.png',
       imageAlt: 'Financial freedom represented by a broken chain and birds at sunrise',
       descriptionBrand: true,
     },
