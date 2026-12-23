@@ -9,6 +9,7 @@ import { LinkedInPostsComponent } from './components/linkedin-posts/linkedin-pos
 import { ContactCtaComponent } from './components/contact-cta/contact-cta.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { TestimonialsComponent } from './components/testimonials/testimonials.component';
+import { FaqComponent } from './components/faq/faq.component';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +23,7 @@ import { TestimonialsComponent } from './components/testimonials/testimonials.co
     LinkedInPostsComponent,
     ContactCtaComponent,
     TestimonialsComponent,
+    FaqComponent,
     FooterComponent,
   ],
   templateUrl: './app.component.html',
@@ -43,7 +45,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const revealTargets = rootElement.querySelectorAll<HTMLElement>(
       '.hero-copy, .hero-art, .stats > div, .section-top > *, .product-grid article, '
       + '.value-section > .container > .section-heading, .value-intro, .value-list > div, '
-      + '.founder-grid > *, .post-grid article, .testimonial-grid article, .contact-layout > *',
+      + '.founder-grid > *, .post-grid article, .testimonial-grid article, .faq-list details, .contact-layout > *',
     );
     const revealGroups = new Map<HTMLElement, number>();
 
